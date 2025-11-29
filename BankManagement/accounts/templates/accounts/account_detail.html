@@ -1,0 +1,169 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}My Account - SecureBank{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0"><i class="bi bi-person-circle"></i> Account Details</h3>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <label class="text-muted small">Account Number</label>
+                        <p class="h5 text-primary fw-bold">{{ account.account_number }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Account Type</label>
+                        <p class="h5">{{ account.account_type }}</p>
+                    </div>
+                </div>
+                <hr>
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <label class="text-muted small">Full Name</label>
+                        <p class="h6">{{ account.get_full_name }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Email</label>
+                        <p class="h6">{{ account.email }}</p>
+                    </div>
+                </div>
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <label class="text-muted small">Phone</label>
+                        <p class="h6">{{ account.phone }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Date of Birth</label>
+                        <p class="h6">{{ account.date_of_birth }}</p>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="text-muted small">Address</label>
+                    <p class="h6">{{ account.address }}</p>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="text-muted small">Status</label>
+                        <p>
+                            {% if account.status == 'Active' %}
+                                <span class="badge bg-success fs-6">{{ account.status }}</span>
+                            {% elif account.status == 'Inactive' %}
+                                <span class="badge bg-warning fs-6">{{ account.status }}</span>
+                            {% else %}
+                                <span class="badge bg-danger fs-6">{{ account.status }}</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Account Created</label>
+                        <p class="h6">{{ account.created_at|date:"F d, Y" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-body text-center">
+                {% if account.profile_picture %}
+                    <img src="{{ account.profile_picture.url }}" alt="Profile Picture" 
+                         class="img-fluid rounded-circle mb-3" 
+                         style="width: 150px; height: 150px; object-fit: cover; border: 4px solid #2a5298;">
+                {% else %}
+                    <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3" 
+                         style="width: 150px; height: 150px; font-size: 4rem;">
+                        <i class="bi bi-person"></i>
+                    </div>
+                {% endif %}
+                <h5 class="mb-1">{{ account.get_full_name }}</h5>
+                <p class="text-muted small mb-0">{{ account.account_type }} Account</p>
+            </div>
+        </div>
+        <div class="balance-card">
+            <h5><i class="bi bi-wallet2"></i> Current Balance</h5>
+            <div class="balance-amount">${{ account.balance|floatformat:2 }}</div>
+        </div>
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-lightning-charge"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'transactions:deposit' %}" class="btn btn-success">
+                        <i class="bi bi-plus-circle"></i> Deposit Money
+                    </a>
+                    <a href="{% url 'transactions:withdraw' %}" class="btn btn-warning">
+                        <i class="bi bi-dash-circle"></i> Withdraw Money
+                    </a>
+                    <a href="{% url 'transactions:transfer' %}" class="btn btn-info">
+                        <i class="bi bi-arrow-left-right"></i> Transfer Money
+                    </a>
+                    <a href="{% url 'transactions:transaction_history' %}" class="btn btn-primary">
+                        <i class="bi bi-clock-history"></i> Transaction History
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Transactions</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_transactions %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Description</th>
+                                    <th>Balance After</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for transaction in recent_transactions %}
+                                <tr>
+                                    <td>{{ transaction.created_at|date:"M d, Y H:i" }}</td>
+                                    <td>
+                                        {% if transaction.transaction_type == 'Deposit' %}
+                                            <span class="badge bg-success">{{ transaction.transaction_type }}</span>
+                                        {% elif transaction.transaction_type == 'Withdrawal' %}
+                                            <span class="badge bg-danger">{{ transaction.transaction_type }}</span>
+                                        {% elif transaction.transaction_type == 'Transfer' %}
+                                            <span class="badge bg-info">{{ transaction.transaction_type }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ transaction.transaction_type }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><strong>${{ transaction.amount|floatformat:2 }}</strong></td>
+                                    <td>{{ transaction.description|truncatewords:10 }}</td>
+                                    <td>${{ transaction.balance_after_transaction|floatformat:2 }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="{% url 'transactions:transaction_history' %}" class="btn btn-primary">View All Transactions</a>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                        <p class="text-muted mt-3">No transactions yet</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
